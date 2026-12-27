@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SanidadDoc · Archivo de Albaranes APPCC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        olive: {
+                            50: '#f4f6f2',
+                            100: '#e6ebe2',
+                            200: '#ced8c7',
+                            500: '#5b7050',
+                            600: '#47593e',
+                            700: '#394832',
+                            800: '#2f3b2a',
+                            900: '#273123',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+        }
+        /* Ocultar scrollbar en filtros horizontales */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Estilos para impresión / PDF en Vista Inspector */
+        @media print {
+            header, nav, .no-print, #fab-scan {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <!-- Cabecera fija superior -->
+    <header class="sticky top-0 z-30 bg-olive-900 text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-olive-600 p-2 rounded-xl shadow-inner">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-emerald-100"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight tracking-tight">SanidadDoc</h1>
+                    <p class="text-[11px] text-olive-200 leading-none">Archivo APPCC · Trazabilidad</p>
+                </div>
+            </div>
+
+            <!-- Indicador de estado en la nube -->
+            <div id="sync-status" class="flex items-center gap-1.5 bg-olive-800/90 border border-olive-700 px-2.5 py-1.5 rounded-full text-xs font-medium">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="sync-text" class="text-olive-100">Conectando...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+
+        <!-- ========================================== -->
+        <!-- VISTA 1: LISTA DE ALBARANES                -->
+        <!-- ========================================== -->
+        <section id="view-list" class="space-y-4">
+            <!-- Barra de búsqueda y ordenación -->
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Buscar proveedor, lote o nº..."
+                        class="w-full pl-10 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-olive-600 focus:border-olive-600 transition">
+                </div>
+                <button id="sort-toggle-btn" title="Invertir orden cronológico"
+                    class="flex items-center gap-1.5 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm active:scale-95 transition">
+                    <i data-lucide="arrow-down-wide-narrow" class="w-4 h-4 text-olive-700" id="sort-icon"></i>
+                    <span id="sort-label" class="hidden sm:inline">Recientes</span>
+                </button>
+            </div>
+
+            <!-- Filtro por Mes/Año y Contador -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <label for="month-filter" class="text-xs font-medium text-slate-500">Mes:</label>
+                    <input type="month" id="month-filter"
+                        class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-olive-600">
+                    <button id="clear-month-btn" class="hidden text-xs text-olive-700 font-semibold underline">Todos</button>
+                </div>
+                <span id="results-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 albaranes</span>
+            </div>
+
+            <!-- Chips de filtro por Categoría Sanitaria -->
+            <div id="category-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-3 px-3 sm:mx-0 sm:px-0">
+                <!-- Se generan dinámicamente -->
+            </div>
+
+            <!-- Listado de tarjetas de albaranes -->
+            <div id="albaranes-list" class="space-y-2.5">
+                <!-- Estado de carga inicial -->
+                <div id="loading-state" class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
+                    <div class="inline-block w-8 h-8 border-4 border-olive-200 border-t-olive-700 rounded-full animate-spin mb-3"></div>
+                    <p class="text-sm font-medium text-slate-600">Cargando albaranes de la nube...</p>
+                </div>
+            </div>
+
+            <!-- Estado vacío -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-olive-50 text-olive-700 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="file-scan" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-800 mb-1">No hay albaranes todavía</h3>
+                <p class="text-xs text-slate-500 mb-4 max-w-xs mx-auto">Pulsa el botón inferior para hacer una foto a tu primer albarán y archivarlo de forma segura.</p>
+                <button onclick="switchTab('scan')" class="inline-flex items-center gap-2 bg-olive-800 hover:bg-olive-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    + Escanear Albarán
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA 2: ESCANEAR / NUEVO ALBARÁN          -->
+        <!-- ========================================== -->
+        <section id="view-scan" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-olive-50/60">
+                    <h2 id="form-title" class="text-sm font-bold text-olive-900 flex items-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4 text-olive-700"></i>
+                        Nuevo Albarán
+                    </h2>
+                    <button type="button" id="cancel-edit-btn" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
+                        Cancelar edición
+                    </button>
+                </div>
+
+                <form id="albaran-form" class="p-4 space-y-4">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <!-- Zona de Captura de Foto -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">1. Foto del Albarán *</label>
+
+                        <!-- Botones grandes de cámara y galería -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-olive-800 hover:bg-olive-900 text-white rounded-xl p-3.5 shadow-sm active:scale-95 transition text-center">
+                                <i data-lucide="camera" class="w-6 h-6 text-emerald-200"></i>
+                                <span class="text-xs font-semibold">Hacer Foto</span>
+                                <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden">
+                            </label>
+                            <label class="cursor-pointer flex flex-col items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl p-3.5 active:scale-95 transition text-center">
+                                <i data-lucide="image-plus" class="w-6 h-6 text-slate-600"></i>
+                                <span class="text-xs font-semibold">Subir de Galería</span>
+                                <input type="file" id="gallery-input" accept="image/*" class="hidden">
+                            </label>
+                        </div>
+
+                        <!-- Previsualización de la imagen -->
+                        <div id="preview-container" class="hidden relative mt-2 rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+                            <img id="image-preview" src="" alt="Previsualización del albarán" class="w-full max-h-64 object-contain mx-auto">
+                            <button type="button" id="remove-photo-btn" class="absolute top-2 right-2 bg-slate-900/80 text-white p-1.5 rounded-full hover:bg-red-600 transition">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                            <div id="compression-badge" class="absolute bottom-2 left-2 bg-slate-900/80 text-emerald-300 text-[10px] font-medium px-2 py-1 rounded-full">
+                                Optimizada para la nube
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proveedor con datalist inteligente -->
+                    <div>
+                        <label for="provider-input" class="block text-xs font-semibold text-slate-700 mb-1">Proveedor *</label>
+                        <input type="text" id="provider-input" list="providers-datalist" required placeholder="Ej: Cárnicas Serrano, Makro..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+                        <datalist id="providers-datalist"></datalist>
+                    </div>
+
+                    <!-- Fecha y Número de albarán -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="date-input" class="block text-xs font-semibold text-slate-700 mb-1">Fecha albarán *</label>
+                            <input type="date" id="date-input" required
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+                        </div>
+                        <div>
+                            <label for="number-input" class="block text-xs font-semibold text-slate-700 mb-1">Nº Albarán / Lote</label>
+                            <input type="text" id="number-input" placeholder="Opcional"
+                                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+                        </div>
+                    </div>
+
+                    <!-- Categoría Sanitaria -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Categoría Sanitaria *</label>
+                        <select id="category-input" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+                            <option value="Carnes">🥩 Carnes</option>
+                            <option value="Pescados">🐟 Pescados</option>
+                            <option value="Lácteos">🥛 Lácteos</option>
+                            <option value="Frutas y Verduras">🥬 Frutas y Verduras</option>
+                            <option value="Secos/Despensa">🌾 Secos / Despensa</option>
+                            <option value="Bebidas">🍾 Bebidas</option>
+                            <option value="Productos de Limpieza">🧴 Productos de Limpieza</option>
+                            <option value="Otros">📦 Otros</option>
+                        </select>
+                    </div>
+
+                    <!-- Desplegable rápido Control APPCC -->
+                    <details class="group bg-olive-50/50 border border-olive-100 rounded-xl">
+                        <summary class="cursor-pointer px-3.5 py-2.5 text-xs font-semibold text-olive-900 flex items-center justify-between list-none">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="thermometer" class="w-4 h-4 text-olive-700"></i>
+                                Control de recepción APPCC (Opcional)
+                            </span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-olive-700 transition-transform group-open:rotate-180"></i>
+                        </summary>
+                        <div class="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-olive-100">
+                            <div>
+                                <label for="temp-input" class="block text-xs font-medium text-slate-700 mb-1">Temperatura de recepción (ºC)</label>
+                                <input type="number" step="0.1" id="temp-input" placeholder="Ej: 4.0 o -18.0"
+                                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-olive-600">
+                            </div>
+                            <label class="flex items-center gap-2.5 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
+                                <input type="checkbox" id="transport-ok-input" checked class="w-4 h-4 accent-emerald-600 rounded">
+                                <span class="text-xs font-medium text-slate-700">Envase y transporte en buen estado</span>
+                            </label>
+                        </div>
+                    </details>
+
+                    <!-- Botón Guardar -->
+                    <button type="submit" id="save-btn"
+                        class="w-full flex items-center justify-center gap-2 bg-olive-800 hover:bg-olive-900 text-white font-semibold py-3.5 px-4 rounded-xl shadow-md active:scale-[0.98] transition disabled:opacity-60">
+                        <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                        <span id="save-btn-text">Guardar Albarán en la Nube</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA 3: INSPECTOR / EXPORTACIÓN           -->
+        <!-- ========================================== -->
+        <section id="view-inspector" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm no-print">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-5 h-5 text-olive-700"></i>
+                            Informe para Sanidad
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Resumen tabulado listo para mostrar al inspector o exportar.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="export-csv-btn" class="flex items-center justify-center gap-2 bg-olive-800 hover:bg-olive-900 text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm active:scale-95 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Exportar a CSV
+                    </button>
+                    <button id="print-pdf-btn" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl active:scale-95 transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        Imprimir / PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cabecera visible solo al imprimir -->
+            <div class="hidden print-only mb-4 border-b pb-3">
+                <h1 class="text-xl font-bold text-slate-900">Registro de Albaranes y Trazabilidad (APPCC)</h1>
+                <p id="print-date-subtitle" class="text-xs text-slate-600 mt-1"></p>
+            </div>
+
+            <!-- Tabla resumen limpia -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                <th class="px-3 py-2.5">Fecha</th>
+                                <th class="px-3 py-2.5">Proveedor</th>
+                                <th class="px-3 py-2.5">Categoría</th>
+                                <th class="px-3 py-2.5">Nº / Lote</th>
+                                <th class="px-3 py-2.5">Temp.</th>
+                                <th class="px-3 py-2.5">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inspector-table-body" class="divide-y divide-slate-100 text-xs text-slate-700">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ID de archivo seguro en la nube -->
+            <div class="bg-slate-100 rounded-xl p-3 text-[11px] text-slate-500 flex items-center justify-between gap-2 no-print">
+                <span class="truncate">Archivo en nube (ID): <strong id="cloud-uid-display" class="text-slate-700 font-mono">...</strong></span>
+                <span class="text-emerald-700 font-semibold shrink-0 flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3"></i> Seguro
+                </span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior fija -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] no-print">
+        <div class="max-w-3xl mx-auto px-2 h-16 grid grid-cols-3 items-center">
+            <!-- Pestaña Albaranes -->
+            <button data-tab="list" class="nav-btn flex flex-col items-center justify-center gap-1 h-full text-olive-800 font-semibold transition">
+                <i data-lucide="folder-open" class="w-5 h-5"></i>
+                <span class="text-[11px]">Albaranes</span>
+            </button>
+
+            <!-- Botón Central Destacado: Escanear -->
+            <div class="flex justify-center">
+                <button data-tab="scan" id="fab-scan"
+                    class="nav-btn -mt-6 flex flex-col items-center justify-center w-16 h-16 rounded-full bg-olive-800 hover:bg-olive-900 text-white shadow-lg border-4 border-slate-50 active:scale-95 transition">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                    <span class="text-[9px] font-bold leading-none mt-0.5">Escanear</span>
+                </button>
+            </div>
+
+            <!-- Pestaña Inspector -->
+            <button data-tab="inspector" class="nav-btn flex flex-col items-center justify-center gap-1 h-full text-slate-400 font-medium transition">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                <span class="text-[11px]">Inspector</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL: DETALLE DE ALBARÁN Y ZOOM           -->
+    <!-- ========================================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- Cabecera modal -->
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-provider" class="font-bold text-slate-900 truncate pr-2">Detalle del Albarán</h3>
+                <button id="close-modal-btn" class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Contenido scrollable -->
+            <div class="overflow-y-auto flex-1 p-4 space-y-4">
+                <!-- Imagen con opción de zoom -->
+                <div class="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
+                    <img id="modal-image" src="" alt="Albarán" class="w-full max-h-80 object-contain mx-auto transition-transform duration-200 cursor-zoom-in">
+                    <button id="zoom-toggle-btn" class="absolute bottom-2 right-2 bg-slate-900/80 text-white text-xs font-medium px-2.5 py-1.5 rounded-full flex items-center gap-1.5">
+                        <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                        <span>Zoom</span>
+                    </button>
+                </div>
+
+                <!-- Ficha de datos -->
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 block">Fecha</span>
+                        <strong id="modal-date" class="text-slate-800 text-sm"></strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 block">Categoría</span>
+                        <strong id="modal-category" class="text-slate-800 text-sm"></strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 block">Nº Albarán / Lote</span>
+                        <strong id="modal-number" class="text-slate-800 text-sm"></strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 block">Temp. Recepción</span>
+                        <strong id="modal-temp" class="text-slate-800 text-sm"></strong>
+                    </div>
+                </div>
+
+                <div id="modal-transport-badge" class="flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span id="modal-transport-text"></span>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="p-3 border-t border-slate-100 bg-slate-50 grid grid-cols-2 gap-2.5">
+                <button id="modal-edit-btn" class="flex items-center justify-center gap-1.5 bg-white border border-slate-300 text-slate-700 font-semibold text-xs py-2.5 rounded-xl active:scale-95 transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                    Editar
+                </button>
+                <button id="modal-delete-btn" class="flex items-center justify-center gap-1.5 bg-red-50 border border-red-200 text-red-700 font-semibold text-xs py-2.5 rounded-xl active:scale-95 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para eliminar (sin confirm() nativo) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h4 class="font-bold text-slate-900">¿Eliminar este albarán?</h4>
+                <p class="text-xs text-slate-500 mt-1">Se borrará permanentemente de la nube y no se podrá recuperar.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="confirm-cancel-btn" class="py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button id="confirm-accept-btn" class="py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Sí, eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Lógica con Firebase Firestore y Auth -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración de categorías sanitarias
+        const CATEGORIES = [
+            "Todas",
+            "Carnes",
+            "Pescados",
+            "Lácteos",
+            "Frutas y Verduras",
+            "Secos/Despensa",
+            "Bebidas",
+            "Productos de Limpieza",
+            "Otros"
+        ];
+
+        // Estado global en memoria
+        let albaranes = [];
+        let activeCategory = "Todas";
+        let sortDesc = true; // Más recientes primero
+        let currentPhotoBase64 = "";
+        let currentDetailItem = null;
+        let isZoomed = false;
+        let currentUser = null;
+        let db = null;
+        let auth = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'sanidad-doc-app';
+
+        // Elementos DOM frecuentes
+        const syncDot = document.getElementById('sync-dot');
+        const syncText = document.getElementById('sync-text');
+        const albaranesListEl = document.getElementById('albaranes-list');
+        const emptyStateEl = document.getElementById('empty-state');
+        const loadingStateEl = document.getElementById('loading-state');
+        const resultsCountEl = document.getElementById('results-count');
+        const searchInput = document.getElementById('search-input');
+        const monthFilter = document.getElementById('month-filter');
+        const clearMonthBtn = document.getElementById('clear-month-btn');
+        const providersDatalist = document.getElementById('providers-datalist');
+        const inspectorTableBody = document.getElementById('inspector-table-body');
+
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // Fecha por defecto: hoy
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date-input').value = today;
+        }
+        setTodayDate();
+
+        // Utilidad: mostrar notificaciones toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // Utilidad: actualizar indicador de nube
+        function setSyncStatus(state, text) {
+            syncText.textContent = text;
+            syncDot.className = 'w-2 h-2 rounded-full ';
+            if (state === 'ok') {
+                syncDot.className += 'bg-emerald-400';
+            } else if (state === 'sync') {
+                syncDot.className += 'bg-amber-400 animate-pulse';
+            } else {
+                syncDot.className += 'bg-red-400';
+            }
+        }
+
+        // Navegación entre pestañas
+        window.switchTab = function(tabName) {
+            document.getElementById('view-list').classList.toggle('hidden', tabName !== 'list');
+            document.getElementById('view-scan').classList.toggle('hidden', tabName !== 'scan');
+            document.getElementById('view-inspector').classList.toggle('hidden', tabName !== 'inspector');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.id === 'fab-scan') return;
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-olive-800', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+                btn.classList.toggle('font-medium', !isActive);
+            });
+
+            if (tabName === 'inspector') {
+                renderInspectorTable();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.tab === 'scan' && document.getElementById('edit-id').value) {
+                    resetForm();
+                }
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        // Renderizar chips de categoría
+        function renderCategoryChips() {
+            const container = document.getElementById('category-chips');
+            container.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const isSelected = activeCategory === cat;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = cat;
+                btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+                    isSelected
+                        ? 'bg-olive-800 text-white border-olive-800 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`;
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    renderCategoryChips();
+                    renderList();
+                    renderInspectorTable();
+                });
+                container.appendChild(btn);
+            });
+        }
+        renderCategoryChips();
+
+        // Comprimir imagen a base64 para guardarla en Firestore (máx ~900px, calidad 0.65)
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_DIM = 900;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height) {
+                            if (width > MAX_DIM) {
+                                height *= MAX_DIM / width;
+                                width = MAX_DIM;
+                            }
+                        } else {
+                            if (height > MAX_DIM) {
+                                width *= MAX_DIM / height;
+                                height = MAX_DIM;
+                            }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.65));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Manejar captura de cámara o galería
+        async function handleFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                showToast('Optimizando foto...');
+                currentPhotoBase64 = await compressImage(file);
+                document.getElementById('image-preview').src = currentPhotoBase64;
+                document.getElementById('preview-container').classList.remove('hidden');
+            } catch (err) {
+                console.error("Error procesando imagen:", err);
+                showToast('Error al cargar la imagen');
+            }
+        }
+
+        document.getElementById('camera-input').addEventListener('change', handleFileSelect);
+        document.getElementById('gallery-input').addEventListener('change', handleFileSelect);
+
+        document.getElementById('remove-photo-btn').addEventListener('click', () => {
+            currentPhotoBase64 = "";
+            document.getElementById('image-preview').src = "";
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('camera-input').value = "";
+            document.getElementById('gallery-input').value = "";
+        });
+
+        // Filtrar y ordenar albaranes
+        function getFilteredAlbaranes() {
+            const query = searchInput.value.trim().toLowerCase();
+            const monthVal = monthFilter.value; // YYYY-MM
+
+            return albaranes
+                .filter(item => {
+                    if (activeCategory !== 'Todas' && item.category !== activeCategory) return false;
+                    if (monthVal && (!item.date || !item.date.startsWith(monthVal))) return false;
+                    if (query) {
+                        const haystack = `${item.provider || ''} ${item.number || ''} ${item.category || ''}`.toLowerCase();
+                        if (!haystack.includes(query)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => {
+                    const da = a.date || '';
+                    const dbDate = b.date || '';
+                    if (da !== dbDate) {
+                        return sortDesc ? dbDate.localeCompare(da) : da.localeCompare(dbDate);
+                    }
+                    return sortDesc
+                        ? (b.createdAt || 0) - (a.createdAt || 0)
+                        : (a.createdAt || 0) - (b.createdAt || 0);
+                });
+        }
+
+        // Actualizar sugerencias de proveedores (datalist)
+        function updateProvidersDatalist() {
+            const unique = [...new Set(albaranes.map(a => a.provider).filter(Boolean))].sort();
+            providersDatalist.innerHTML = unique.map(p => `<option value="${p.replace(/"/g, '&quot;')}"></option>`).join('');
+        }
+
+        // Renderizar lista principal
+        function renderList() {
+            loadingStateEl.classList.add('hidden');
+            const filtered = getFilteredAlbaranes();
+            resultsCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'albarán' : 'albaranes'}`;
+
+            // Limpiar tarjetas previas
+            albaranesListEl.querySelectorAll('.albaran-card').forEach(el => el.remove());
+
+            if (filtered.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'albaran-card w-full text-left bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:border-olive-300 active:scale-[0.99] transition flex items-center gap-3';
+
+                const formattedDate = item.date
+                    ? item.date.split('-').reverse().join('/')
+                    : 'Sin fecha';
+
+                const tempBadge = (item.temperature !== undefined && item.temperature !== null && item.temperature !== '')
+                    ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded-md border border-sky-100">${item.temperature} ºC</span>`
+                    : '';
+
+                const statusIcon = item.transportOk !== false
+                    ? `<span class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="Envase y transporte OK"></span>`
+                    : `<span class="inline-block w-2 h-2 rounded-full bg-amber-500" title="Revisar incidencia"></span>`;
+
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                        <img src="${item.photo || 'https://placehold.co/120x120/e2e8f0/64748b?text=Sin+Foto'}"
+                             alt="Albarán" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-900 truncate">${item.provider || 'Sin proveedor'}</h3>
+                            <span class="text-[11px] font-semibold text-slate-500 shrink-0">${formattedDate}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span class="text-[10px] font-semibold bg-olive-50 text-olive-800 px-2 py-0.5 rounded-md border border-olive-100">${item.category || 'Otros'}</span>
+                            ${tempBadge}
+                            ${item.number ? `<span class="text-[10px] text-slate-500 font-mono truncate">Nº ${item.number}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500">
+                            ${statusIcon}
+                            <span>${item.transportOk !== false ? 'Recepción conforme' : 'Con incidencia'}</span>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                `;
+                card.addEventListener('click', () => openDetailModal(item));
+                albaranesListEl.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Renderizar tabla Vista Inspector
+        function renderInspectorTable() {
+            const filtered = getFilteredAlbaranes();
+            document.getElementById('print-date-subtitle').textContent =
+                `Generado el ${new Date().toLocaleDateString('es-ES')} · Total registros: ${filtered.length}`;
+
+            if (filtered.length === 0) {
+                inspectorTableBody.innerHTML = `<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">No hay albaranes para mostrar con los filtros actuales.</td></tr>`;
+                return;
+            }
+
+            inspectorTableBody.innerHTML = filtered.map(item => {
+                const fDate = item.date ? item.date.split('-').reverse().join('/') : '-';
+                const temp = (item.temperature !== undefined && item.temperature !== null && item.temperature !== '') ? `${item.temperature} ºC` : '-';
+                const okText = item.transportOk !== false
+                    ? '<span class="text-emerald-700 font-semibold">OK</span>'
+                    : '<span class="text-amber-700 font-semibold">Incidencia</span>';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 whitespace-nowrap font-medium">${fDate}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-900">${item.provider || '-'}</td>
+                        <td class="px-3 py-2.5">${item.category || '-'}</td>
+                        <td class="px-3 py-2.5 font-mono text-[11px]">${item.number || '-'}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${temp}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${okText}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Eventos de filtros y ordenación
+        searchInput.addEventListener('input', () => { renderList(); renderInspectorTable(); });
+        monthFilter.addEventListener('change', () => {
+            clearMonthBtn.classList.toggle('hidden', !monthFilter.value);
+            renderList();
+            renderInspectorTable();
+        });
+        clearMonthBtn.addEventListener('click', () => {
+            monthFilter.value = '';
+            clearMonthBtn.classList.add('hidden');
+            renderList();
+            renderInspectorTable();
+        });
+        document.getElementById('sort-toggle-btn').addEventListener('click', () => {
+            sortDesc = !sortDesc;
+            document.getElementById('sort-label').textContent = sortDesc ? 'Recientes' : 'Antiguos';
+            document.getElementById('sort-icon').setAttribute('data-lucide', sortDesc ? 'arrow-down-wide-narrow' : 'arrow-up-narrow-wide');
+            lucide.createIcons();
+            renderList();
+            renderInspectorTable();
+        });
+
+        // Resetear formulario
+        function resetForm() {
+            document.getElementById('albaran-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-title').innerHTML = '<i data-lucide="camera" class="w-4 h-4 text-olive-700"></i> Nuevo Albarán';
+            document.getElementById('save-btn-text').textContent = 'Guardar Albarán en la Nube';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            currentPhotoBase64 = "";
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('transport-ok-input').checked = true;
+            setTodayDate();
+            lucide.createIcons();
+        }
+        document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+            resetForm();
+            switchTab('list');
+        });
+
+        // Guardar / Actualizar albarán en Firestore
+        document.getElementById('albaran-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) {
+                showToast('Esperando conexión a la nube...');
+                return;
+            }
+            const editId = document.getElementById('edit-id').value;
+            if (!editId && !currentPhotoBase64) {
+                showToast('Por favor, haz o sube una foto del albarán');
+                return;
+            }
+
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            setSyncStatus('sync', 'Sincronizando...');
+
+            const payload = {
+                provider: document.getElementById('provider-input').value.trim(),
+                date: document.getElementById('date-input').value,
+                number: document.getElementById('number-input').value.trim(),
+                category: document.getElementById('category-input').value,
+                temperature: document.getElementById('temp-input').value !== '' ? Number(document.getElementById('temp-input').value) : null,
+                transportOk: document.getElementById('transport-ok-input').checked,
+                photo: currentPhotoBase64,
+                updatedAt: Date.now()
+            };
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'albaranes');
+                if (editId) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'albaranes', editId);
+                    await updateDoc(docRef, payload);
+                    showToast('Albarán actualizado en la nube');
+                } else {
+                    payload.createdAt = Date.now();
+                    await addDoc(colRef, payload);
+                    showToast('Albarán guardado en la nube');
+                }
+                setSyncStatus('ok', 'Guardado en la nube');
+                resetForm();
+                switchTab('list');
+            } catch (err) {
+                console.error("Error guardando albarán:", err);
+                setSyncStatus('error', 'Error al guardar');
+                showToast('No se pudo guardar. Reintenta.');
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        // Modal de detalle y Zoom
+        function openDetailModal(item) {
+            currentDetailItem = item;
+            isZoomed = false;
+            const img = document.getElementById('modal-image');
+            img.src = item.photo || 'https://placehold.co/600x400/e2e8f0/64748b?text=Sin+Imagen';
+            img.classList.remove('scale-150', 'cursor-zoom-out');
+            img.classList.add('cursor-zoom-in');
+
+            document.getElementById('modal-provider').textContent = item.provider || 'Sin proveedor';
+            document.getElementById('modal-date').textContent = item.date ? item.date.split('-').reverse().join('/') : '-';
+            document.getElementById('modal-category').textContent = item.category || '-';
+            document.getElementById('modal-number').textContent = item.number || 'No indicado';
+            document.getElementById('modal-temp').textContent = (item.temperature !== null && item.temperature !== undefined && item.temperature !== '') ? `${item.temperature} ºC` : 'No registrada';
+
+            const badge = document.getElementById('modal-transport-badge');
+            const badgeText = document.getElementById('modal-transport-text');
+            if (item.transportOk !== false) {
+                badge.className = 'flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                badgeText.textContent = 'Envase y transporte en buen estado';
+            } else {
+                badge.className = 'flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+                badgeText.textContent = 'Se registró incidencia en recepción';
+            }
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            document.getElementById('detail-modal').classList.add('hidden');
+        });
+
+        function toggleZoom() {
+            isZoomed = !isZoomed;
+            const img = document.getElementById('modal-image');
+            img.classList.toggle('scale-150', isZoomed);
+            img.classList.toggle('cursor-zoom-out', isZoomed);
+            img.classList.toggle('cursor-zoom-in', !isZoomed);
+        }
+        document.getElementById('zoom-toggle-btn').addEventListener('click', toggleZoom);
+        document.getElementById('modal-image').addEventListener('click', toggleZoom);
+
+        // Editar desde modal
+        document.getElementById('modal-edit-btn').addEventListener('click', () => {
+            if (!currentDetailItem) return;
+            const item = currentDetailItem;
+            document.getElementById('detail-modal').classList.add('hidden');
+
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('provider-input').value = item.provider || '';
+            document.getElementById('date-input').value = item.date || '';
+            document.getElementById('number-input').value = item.number || '';
+            document.getElementById('category-input').value = item.category || 'Otros';
+            document.getElementById('temp-input').value = item.temperature ?? '';
+            document.getElementById('transport-ok-input').checked = item.transportOk !== false;
+            currentPhotoBase64 = item.photo || '';
+            if (currentPhotoBase64) {
+                document.getElementById('image-preview').src = currentPhotoBase64;
+                document.getElementById('preview-container').classList.remove('hidden');
+            }
+
+            document.getElementById('form-title').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-olive-700"></i> Editar Albarán';
+            document.getElementById('save-btn-text').textContent = 'Actualizar en la Nube';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            lucide.createIcons();
+            switchTab('scan');
+        });
+
+        // Eliminar con modal de confirmación propio
+        document.getElementById('modal-delete-btn').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        });
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        });
+        document.getElementById('confirm-accept-btn').addEventListener('click', async () => {
+            if (!currentDetailItem || !currentUser || !db) return;
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('detail-modal').classList.add('hidden');
+            setSyncStatus('sync', 'Eliminando...');
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'albaranes', currentDetailItem.id));
+                showToast('Albarán eliminado');
+                setSyncStatus('ok', 'Guardado en la nube');
+            } catch (err) {
+                console.error("Error eliminando:", err);
+                setSyncStatus('error', 'Error');
+                showToast('No se pudo eliminar');
+            }
+        });
+
+        // Exportar a CSV
+        document.getElementById('export-csv-btn').addEventListener('click', () => {
+            const filtered = getFilteredAlbaranes();
+            if (filtered.length === 0) {
+                showToast('No hay albaranes para exportar');
+                return;
+            }
+            const headers = ['Fecha', 'Proveedor', 'Categoria', 'Numero_Lote', 'Temperatura_C', 'Estado_Transporte'];
+            const rows = filtered.map(a => [
+                a.date || '',
+                `"${(a.provider || '').replace(/"/g, '""')}"`,
+                `"${(a.category || '').replace(/"/g, '""')}"`,
+                `"${(a.number || '').replace(/"/g, '""')}"`,
+                a.temperature ?? '',
+                a.transportOk !== false ? 'OK' : 'Incidencia'
+            ]);
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `albaranes_sanidad_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV descargado');
+        });
+
+        // Imprimir / Guardar como PDF
+        document.getElementById('print-pdf-btn').addEventListener('click', () => {
+            window.print();
+        });
+
+        // Inicialización de Firebase y Autenticación
+        async function initCloud() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('Configuración de Firebase no disponible.');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autenticar primero
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                document.getElementById('cloud-uid-display').textContent = currentUser.uid;
+                setSyncStatus('ok', 'Guardado en la nube');
+
+                // Escuchar cambios en tiempo real
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'albaranes');
+                onSnapshot(colRef, (snapshot) => {
+                    albaranes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    updateProvidersDatalist();
+                    renderList();
+                    renderInspectorTable();
+                }, (error) => {
+                    console.error("Error leyendo Firestore:", error);
+                    setSyncStatus('error', 'Sin conexión');
+                    loadingStateEl.classList.add('hidden');
+                });
+            } catch (err) {
+                console.error("Error inicializando la nube:", err);
+                setSyncStatus('error', 'Error nube');
+                loadingStateEl.innerHTML = '<p class="text-xs text-red-600 font-medium">No se pudo conectar con la nube en este momento.</p>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initCloud);
+    </script>
+</body>
+</html>
