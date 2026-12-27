@@ -3,75 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#14532d" />
+  <meta name="theme-color" content="#1f3a2d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>SanidadDoc — Albaranes APPCC</title>
   <style>
     :root {
-      --bg: #f4f6f5;
+      --bg: #f6f7f6;
       --surface: #ffffff;
-      --ink: #0f172a;
+      --ink: #1e293b;
       --muted: #64748b;
-      --primary: #14532d;
-      --primary-2: #166534;
-      --accent: #eab308;
-      --border: #e2e8f0;
-      --danger: #b91c1c;
-      --radius: 14px;
+      --primary: #1f3a2d;
+      --primary-hover: #162b21;
+      --border: #e5e7eb;
+      --danger: #991b1b;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding-bottom: 84px;
+      padding-bottom: 64px;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--primary);
-      color: #fff;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+      gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    header small { display: block; opacity: .85; font-size: .75rem; }
-    .badge {
-      font-size: .72rem;
-      padding: 4px 9px;
+    header h1 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--primary); }
+    header small { display: block; color: var(--muted); font-size: .75rem; }
+    .status-pill {
+      font-size: .74rem;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255,255,255,.16);
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
       white-space: nowrap;
     }
-    main { max-width: 960px; margin: 0 auto; padding: 14px; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .status-pill.ok {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    main { max-width: 920px; margin: 0 auto; padding: 14px; }
+    .nav {
+      display: flex;
       gap: 6px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
       margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      overflow-x: auto;
     }
-    .tab-btn {
-      border: 0;
+    .nav-btn {
+      border: 1px solid transparent;
       background: transparent;
-      padding: 9px 8px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: .88rem;
       color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; }
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      font-weight: 600;
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -79,96 +89,133 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    input, select {
       width: 100%;
-      padding: 10px 11px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: .95rem;
-      background: #fff;
+      border-radius: 8px;
+      font-size: .92rem;
       color: var(--ink);
+      background: var(--surface);
     }
     button {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: .92rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: .88rem;
+      font-weight: 500;
       cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-2); }
-    .btn-soft { background: #eef2f0; color: var(--ink); }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
-    .btn-capture {
-      width: 100%;
-      padding: 14px;
+    .btn-primary {
       background: var(--primary);
+      border-color: var(--primary);
       color: #fff;
-      font-size: 1rem;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .scan-bar {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
-    .preview-box {
+    .scan-btn {
+      flex: 1;
+      min-width: 210px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview {
       margin-top: 10px;
-      border: 1px dashed #94a3b8;
-      border-radius: 12px;
       padding: 10px;
-      text-align: center;
-      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafafa;
     }
-    .preview-box img { max-width: 100%; max-height: 260px; border-radius: 8px; object-fit: contain; }
-    .list-item {
+    .preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 240px;
+      margin: 0 auto 10px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .item {
       display: grid;
-      grid-template-columns: 74px 1fr auto;
+      grid-template-columns: 64px 1fr auto;
       gap: 12px;
       align-items: center;
-      padding: 12px;
+      padding: 10px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--surface);
     }
     .thumb {
-      width: 74px;
-      height: 74px;
-      border-radius: 8px;
+      width: 64px;
+      height: 64px;
+      border-radius: 6px;
       object-fit: cover;
-      background: #e2e8f0;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
       cursor: pointer;
     }
-    .meta { font-size: .82rem; color: var(--muted); margin-top: 3px; }
-    .actions-col { display: flex; flex-direction: column; gap: 6px; }
-    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .meta { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; flex-direction: column; gap: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    th { color: var(--muted); font-weight: 600; background: #fafafa; }
+    .msg { font-size: .82rem; color: var(--muted); margin-top: 8px; }
 
-    /* Modal recorte */
-    #cropModal, #viewModal {
+    /* Modales discretos */
+    .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, .94);
       z-index: 100;
+      background: rgba(15, 23, 42, .86);
+      padding: 14px;
       flex-direction: column;
-      padding: 12px;
       gap: 10px;
     }
-    #cropModal.open, #viewModal.open { display: flex; }
-    .modal-top {
+    .modal.open { display: flex; }
+    .modal-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      color: #fff;
+      color: #f8fafc;
     }
-    .crop-stage {
+    .modal-body {
       flex: 1;
       min-height: 0;
       display: flex;
@@ -180,14 +227,14 @@
       max-width: 100%;
       max-height: 100%;
       touch-action: none;
-      border: 1px solid rgba(255,255,255,.35);
       border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.25);
     }
+    #viewImg { max-width: 100%; max-height: 85vh; object-fit: contain; border-radius: 6px; }
     .modal-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    #viewImg { max-width: 100%; max-height: 82vh; object-fit: contain; margin: auto; border-radius: 8px; }
 
     @media print {
-      header, .tabs, .no-print, #cropModal, #viewModal { display: none !important; }
+      header, .nav, .no-print, .modal { display: none !important; }
       body { background: #fff; padding: 0; }
       .card { border: 0; padding: 0; }
     }
@@ -197,40 +244,45 @@
   <header>
     <div>
       <h1>SanidadDoc</h1>
-      <small>Albaranes contabilizados · Trazabilidad APPCC</small>
+      <small>Albaranes contabilizados · Control APPCC</small>
     </div>
-    <span class="badge" id="cloudStatus">Modo local</span>
+    <span class="status-pill" id="cloudBadge">Local</span>
   </header>
 
   <main>
-    <div class="tabs no-print">
-      <button class="tab-btn active" data-tab="archivo">Archivo</button>
-      <button class="tab-btn" data-tab="inspector">Inspector</button>
-      <button class="tab-btn" data-tab="nube">Nube / Ajustes</button>
-    </div>
+    <nav class="nav no-print">
+      <button class="nav-btn active" data-tab="archivo">Albaranes</button>
+      <button class="nav-btn" data-tab="inspector">Inspector</button>
+      <button class="nav-btn" data-tab="supabase">Supabase</button>
+    </nav>
 
-    <!-- PESTAÑA 1: ARCHIVO -->
+    <!-- ALBARANES -->
     <section id="tab-archivo">
-      <form class="card" id="albaranForm">
-        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" />
-        <button type="button" class="btn-capture" id="captureBtn">Escanear o elegir foto de albarán</button>
+      <form class="card" id="formAlbaran">
+        <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" />
+        <div class="scan-bar">
+          <button type="button" class="btn-primary scan-btn" id="btnScan">
+            <span>Escanear o elegir foto</span>
+            <span>Recortar</span>
+          </button>
+        </div>
 
-        <div class="preview-box" id="previewBox" style="display:none">
-          <img id="previewImg" alt="Vista previa del albarán" />
-          <div class="toolbar" style="justify-content:center; margin-top:10px">
-            <button type="button" class="btn-soft" id="reCropBtn">Recortar / Rotar</button>
-            <button type="button" class="btn-danger" id="clearPhotoBtn">Quitar foto</button>
+        <div class="preview" id="previewBox" style="display:none">
+          <img id="previewImg" alt="Vista previa" />
+          <div class="toolbar" style="margin:0">
+            <button type="button" id="btnRecrop">Ajustar recorte</button>
+            <button type="button" class="btn-danger" id="btnClearPhoto">Quitar foto</button>
           </div>
         </div>
 
         <div class="grid" style="margin-top:12px">
           <div>
             <label for="proveedor">Proveedor *</label>
-            <input id="proveedor" list="proveedoresList" required placeholder="Ej. Picualia, Carnes..." />
-            <datalist id="proveedoresList"></datalist>
+            <input id="proveedor" list="provList" required placeholder="Nombre del proveedor" />
+            <datalist id="provList"></datalist>
           </div>
           <div>
-            <label for="fecha">Fecha albarán *</label>
+            <label for="fecha">Fecha *</label>
             <input type="date" id="fecha" required />
           </div>
           <div>
@@ -251,24 +303,25 @@
             <input id="numAlbaran" placeholder="Opcional" />
           </div>
           <div>
-            <label for="appcc">Control recepción APPCC</label>
+            <label for="appcc">Recepción APPCC</label>
             <select id="appcc">
-              <option>Conforme (temp. y transporte OK)</option>
-              <option>Revisado con incidencia leve</option>
-              <option>No aplica (secos/limpieza)</option>
+              <option>Conforme</option>
+              <option>Incidencia leve</option>
+              <option>No aplica</option>
             </select>
           </div>
         </div>
 
         <div class="toolbar" style="margin-top:12px; justify-content:flex-end">
-          <button type="submit" class="btn-primary">Guardar albarán</button>
+          <button type="submit" class="btn-primary" id="btnSave">Guardar albarán</button>
         </div>
+        <div class="msg" id="formMsg"></div>
       </form>
 
       <div class="card">
         <div class="toolbar">
-          <input id="searchInput" placeholder="Buscar por proveedor, lote o categoría..." style="flex:1; min-width:200px" />
-          <select id="filterCat" style="max-width:210px">
+          <input id="qSearch" placeholder="Buscar proveedor, lote o fecha..." style="flex:1; min-width:190px" />
+          <select id="qCat" style="max-width:195px">
             <option value="">Todas las categorías</option>
             <option>Carnes y aves</option>
             <option>Pescados y mariscos</option>
@@ -279,21 +332,22 @@
             <option>Limpieza y biocidas</option>
             <option>Otros</option>
           </select>
-          <select id="sortOrder" style="max-width:190px">
-            <option value="desc">Más recientes primero</option>
-            <option value="asc">Más antiguos primero</option>
+          <select id="qOrder" style="max-width:170px">
+            <option value="desc">Más recientes</option>
+            <option value="asc">Más antiguos</option>
           </select>
         </div>
-        <div id="listaAlbaranes"></div>
+        <div id="listBox"></div>
       </div>
     </section>
 
-    <!-- PESTAÑA 2: INSPECTOR -->
+    <!-- INSPECTOR -->
     <section id="tab-inspector" style="display:none">
       <div class="card">
         <div class="toolbar no-print">
-          <button type="button" class="btn-primary" id="exportCsvBtn">Exportar CSV</button>
-          <button type="button" class="btn-soft" id="printBtn">Imprimir / Guardar PDF</button>
+          <button type="button" class="btn-primary" id="btnCsv">Exportar CSV</button>
+          <button type="button" id="btnPrint">Imprimir / PDF</button>
+          <button type="button" id="btnJson">Respaldo JSON</button>
         </div>
         <div style="overflow-x:auto">
           <table>
@@ -306,437 +360,472 @@
                 <th>APPCC</th>
               </tr>
             </thead>
-            <tbody id="inspectorBody"></tbody>
+            <tbody id="inspectorRows"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- PESTAÑA 3: NUBE / AJUSTES -->
-    <section id="tab-nube" style="display:none">
+    <!-- SUPABASE -->
+    <section id="tab-supabase" style="display:none">
       <div class="card">
-        <h2 style="margin-top:0; font-size:1rem">Sincronización en la nube (Firebase)</h2>
-        <p class="meta">
-          Mientras no pegues tu configuración de Firebase, los albaranes se guardan en el navegador del dispositivo.
-          Recuerda activar <strong>Authentication</strong> y reglas privadas antes de subir datos reales.
+        <h2 style="margin:0 0 6px; font-size:.98rem; color:var(--primary)">Conexión con Supabase</h2>
+        <p class="meta" style="margin:0 0 12px">
+          Pega la URL y la clave pública (anon) de tu proyecto. Si inicias sesión, los albaranes y fotos se sincronizan en tu tabla <code>albaranes</code> y bucket <code>albaranes-fotos</code>.
         </p>
         <div class="grid">
           <div>
-            <label for="fbApiKey">apiKey</label>
-            <input id="fbApiKey" placeholder="AIza..." />
+            <label for="sbUrl">Project URL</label>
+            <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
           </div>
           <div>
-            <label for="fbProjectId">projectId</label>
-            <input id="fbProjectId" placeholder="mi-proyecto-sanidad" />
+            <label for="sbKey">Anon / Publishable Key</label>
+            <input id="sbKey" placeholder="eyJhbGciOi..." />
           </div>
           <div>
-            <label for="fbAppId">appId</label>
-            <input id="fbAppId" placeholder="1:123:web:abc" />
+            <label for="sbEmail">Correo (Auth)</label>
+            <input id="sbEmail" type="email" placeholder="tu@correo.com" />
           </div>
           <div>
-            <label for="fbBucket">storageBucket</label>
-            <input id="fbBucket" placeholder="mi-proyecto.appspot.com" />
+            <label for="sbPass">Contraseña</label>
+            <input id="sbPass" type="password" placeholder="••••••••" />
           </div>
         </div>
         <div class="toolbar" style="margin-top:12px">
-          <button type="button" class="btn-primary" id="saveCloudCfgBtn">Guardar ajustes nube</button>
-          <button type="button" class="btn-soft" id="exportJsonBtn">Copia de seguridad (.json)</button>
+          <button type="button" class="btn-primary" id="btnLogin">Guardar y entrar</button>
+          <button type="button" id="btnSync">Sincronizar ahora</button>
+          <button type="button" class="btn-danger" id="btnLogout">Cerrar sesión</button>
         </div>
+        <div class="msg" id="sbMsg"></div>
       </div>
     </section>
   </main>
 
   <!-- MODAL RECORTE -->
-  <div id="cropModal" role="dialog" aria-modal="true" aria-label="Recortar albarán">
-    <div class="modal-top">
-      <strong>Ajustar encuadre del albarán</strong>
-      <label style="display:inline-flex; align-items:center; gap:6px; color:#fff; margin:0; cursor:pointer">
-        <input type="checkbox" id="docModeCheck" checked style="width:auto" /> Modo documento (contraste)
+  <div class="modal" id="cropModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <strong>Recortar albarán</strong>
+      <label style="display:inline-flex; align-items:center; gap:6px; color:#f8fafc; margin:0; cursor:pointer">
+        <input type="checkbox" id="chkDoc" checked style="width:auto" /> Modo documento
       </label>
     </div>
-    <div class="crop-stage">
+    <div class="modal-body">
       <canvas id="cropCanvas"></canvas>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn-soft" id="rotLeftBtn">Rotar -90°</button>
-      <button type="button" class="btn-soft" id="rotRightBtn">Rotar +90°</button>
-      <button type="button" class="btn-soft" id="resetCropBtn">Marco completo</button>
-      <button type="button" class="btn-danger" id="cancelCropBtn">Cancelar</button>
-      <button type="button" class="btn-primary" id="applyCropBtn">Aplicar recorte</button>
+      <button type="button" id="btnRotL">Rotar -90°</button>
+      <button type="button" id="btnRotR">Rotar +90°</button>
+      <button type="button" id="btnResetCrop">Completo</button>
+      <button type="button" class="btn-danger" id="btnCancelCrop">Cancelar</button>
+      <button type="button" class="btn-primary" id="btnApplyCrop">Usar recorte</button>
     </div>
   </div>
 
   <!-- MODAL VISOR -->
-  <div id="viewModal" role="dialog" aria-modal="true">
-    <div class="modal-top">
+  <div class="modal" id="viewModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
       <strong id="viewTitle">Albarán</strong>
-      <button type="button" class="btn-soft" id="closeViewBtn">Cerrar</button>
+      <button type="button" id="btnCloseView">Cerrar</button>
     </div>
-    <img id="viewImg" alt="Albarán ampliado" />
+    <div class="modal-body">
+      <img id="viewImg" alt="Albarán" />
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'sanidaddoc_items_v1';
-    const CLOUD_CFG_KEY = 'sanidaddoc_cloud_cfg_v1';
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-    let items = loadItems();
-    let currentPhotoDataUrl = '';
+    const LOCAL_KEY = 'sanidaddoc_v2_items';
+    const CFG_KEY = 'sanidaddoc_v2_sb_cfg';
+    const BUCKET = 'albaranes-fotos';
 
-    // Fecha por defecto: hoy
-    const fechaInput = document.getElementById('fecha');
-    fechaInput.value = new Date().toISOString().slice(0, 10);
+    let items = loadLocal();
+    let currentPhoto = '';
+    let sb = null;
+    let user = null;
 
-    // Pestañas
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.getElementById('fecha').value = new Date().toISOString().slice(0, 10);
+
+    // Navegación
+    document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        ['archivo', 'inspector', 'nube'].forEach(id => {
-          document.getElementById('tab-' + id).style.display = (id === tab) ? 'block' : 'none';
+        const t = btn.dataset.tab;
+        ['archivo', 'inspector', 'supabase'].forEach(id => {
+          document.getElementById('tab-' + id).style.display = id === t ? 'block' : 'none';
         });
-        if (tab === 'inspector') renderInspector();
+        if (t === 'inspector') renderInspector();
       });
     });
 
-    // Captura + recorte
-    const photoInput = document.getElementById('photoInput');
-    document.getElementById('captureBtn').addEventListener('click', () => photoInput.click());
-    document.getElementById('reCropBtn').addEventListener('click', () => {
-      if (currentPhotoDataUrl) openCropper(currentPhotoDataUrl);
+    // Cargar config Supabase guardada
+    const savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (savedCfg.url) document.getElementById('sbUrl').value = savedCfg.url;
+    if (savedCfg.key) document.getElementById('sbKey').value = savedCfg.key;
+    if (savedCfg.email) document.getElementById('sbEmail').value = savedCfg.email;
+
+    if (savedCfg.url && savedCfg.key) {
+      await initSupabase(savedCfg.url, savedCfg.key, false);
+    }
+
+    async function initSupabase(url, key, showMsg = true) {
+      sb = createClient(url, key);
+      const { data } = await sb.auth.getSession();
+      user = data?.session?.user || null;
+      updateBadge();
+      if (user) {
+        await syncFromCloud();
+        if (showMsg) setMsg('sbMsg', `Conectado como ${user.email}`);
+      } else if (showMsg) {
+        setMsg('sbMsg', 'Cliente listo. Inicia sesión con tu correo y contraseña.');
+      }
+    }
+
+    function updateBadge() {
+      const badge = document.getElementById('cloudBadge');
+      if (user) {
+        badge.textContent = 'Supabase OK';
+        badge.classList.add('ok');
+      } else {
+        badge.textContent = 'Local';
+        badge.classList.remove('ok');
+      }
+    }
+
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbKey').value.trim();
+      const email = document.getElementById('sbEmail').value.trim();
+      const password = document.getElementById('sbPass').value;
+      if (!url || !key || !email || !password) return setMsg('sbMsg', 'Completa URL, key, correo y contraseña.');
+
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url, key, email }));
+      sb = createClient(url, key);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return setMsg('sbMsg', `Error de acceso: ${error.message}`);
+      user = data.user;
+      document.getElementById('sbPass').value = '';
+      updateBadge();
+      await syncFromCloud();
+      setMsg('sbMsg', `Sesión iniciada (${user.email}).`);
     });
-    document.getElementById('clearPhotoBtn').addEventListener('click', () => {
-      currentPhotoDataUrl = '';
-      photoInput.value = '';
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      user = null;
+      updateBadge();
+      setMsg('sbMsg', 'Sesión cerrada. Siguiendo en modo local.');
+    });
+
+    document.getElementById('btnSync').addEventListener('click', async () => {
+      if (!sb || !user) return setMsg('sbMsg', 'Inicia sesión primero.');
+      await syncFromCloud();
+      setMsg('sbMsg', 'Sincronizado con Supabase.');
+    });
+
+    async function syncFromCloud() {
+      const { data, error } = await sb
+        .from('albaranes')
+        .select('*')
+        .order('fecha', { ascending: false });
+      if (error) return setMsg('sbMsg', `Error al leer tabla: ${error.message}`);
+
+      const cloudItems = [];
+      for (const row of (data || [])) {
+        let fotoUrl = '';
+        if (row.foto_path) {
+          const { data: signed } = await sb.storage.from(BUCKET).createSignedUrl(row.foto_path, 3600);
+          fotoUrl = signed?.signedUrl || '';
+        }
+        cloudItems.push({
+          id: row.id,
+          proveedor: row.proveedor,
+          fecha: row.fecha,
+          categoria: row.categoria,
+          numAlbaran: row.num_albaran || '',
+          appcc: row.appcc || 'Conforme',
+          fotoPath: row.foto_path || '',
+          foto: fotoUrl
+        });
+      }
+      items = cloudItems;
+      saveLocal();
+      renderAll();
+    }
+
+    // Recorte + cámara
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('btnScan').addEventListener('click', () => fileInput.click());
+    document.getElementById('btnClearPhoto').addEventListener('click', () => {
+      currentPhoto = '';
+      fileInput.value = '';
       document.getElementById('previewBox').style.display = 'none';
     });
-
-    photoInput.addEventListener('change', () => {
-      const file = photoInput.files && photoInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => openCropper(reader.result);
-      reader.readAsDataURL(file);
+    document.getElementById('btnRecrop').addEventListener('click', () => {
+      if (currentPhoto) openCrop(currentPhoto);
+    });
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => openCrop(r.result);
+      r.readAsDataURL(f);
     });
 
-    // Recortador en Canvas
     const cropModal = document.getElementById('cropModal');
     const cropCanvas = document.getElementById('cropCanvas');
     const cctx = cropCanvas.getContext('2d');
-    const docModeCheck = document.getElementById('docModeCheck');
+    const chkDoc = document.getElementById('chkDoc');
+    let srcImg = new Image(), rot = 0, rect = null, drag = null, rotCanvas = null;
 
-    let sourceImg = new Image();
-    let rotation = 0;
-    let cropRect = null;
-    let dragState = null;
-    let rotatedCanvas = null;
-
-    function openCropper(dataUrl) {
-      rotation = 0;
-      cropRect = null;
-      sourceImg = new Image();
-      sourceImg.onload = () => {
-        cropModal.classList.add('open');
-        buildRotatedAndDraw();
-      };
-      sourceImg.src = dataUrl;
+    function openCrop(dataUrl) {
+      rot = 0; rect = null;
+      srcImg = new Image();
+      srcImg.onload = () => { cropModal.classList.add('open'); drawCropBase(); };
+      srcImg.src = dataUrl;
     }
 
-    function buildRotatedAndDraw() {
-      const rad = (rotation * Math.PI) / 180;
-      const swap = Math.abs(rotation % 180) === 90;
-      const maxDim = 1800;
-      const scaleSrc = Math.min(1, maxDim / Math.max(sourceImg.width, sourceImg.height));
-      const sw = Math.round(sourceImg.width * scaleSrc);
-      const sh = Math.round(sourceImg.height * scaleSrc);
+    function drawCropBase() {
+      const swap = Math.abs(rot % 180) === 90;
+      const maxS = 1800;
+      const sc = Math.min(1, maxS / Math.max(srcImg.width, srcImg.height));
+      const sw = Math.round(srcImg.width * sc), sh = Math.round(srcImg.height * sc);
 
-      rotatedCanvas = document.createElement('canvas');
-      rotatedCanvas.width = swap ? sh : sw;
-      rotatedCanvas.height = swap ? sw : sh;
-      const rctx = rotatedCanvas.getContext('2d');
-      rctx.translate(rotatedCanvas.width / 2, rotatedCanvas.height / 2);
-      rctx.rotate(rad);
-      rctx.drawImage(sourceImg, -sw / 2, -sh / 2, sw, sh);
+      rotCanvas = document.createElement('canvas');
+      rotCanvas.width = swap ? sh : sw;
+      rotCanvas.height = swap ? sw : sh;
+      const rctx = rotCanvas.getContext('2d');
+      rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+      rctx.rotate((rot * Math.PI) / 180);
+      rctx.drawImage(srcImg, -sw / 2, -sh / 2, sw, sh);
 
-      const maxViewW = Math.min(window.innerWidth - 32, 860);
-      const maxViewH = Math.max(240, window.innerHeight - 190);
-      const fit = Math.min(maxViewW / rotatedCanvas.width, maxViewH / rotatedCanvas.height, 1);
-      cropCanvas.width = Math.max(120, Math.round(rotatedCanvas.width * fit));
-      cropCanvas.height = Math.max(120, Math.round(rotatedCanvas.height * fit));
-
-      if (!cropRect) {
-        cropRect = {
-          x: cropCanvas.width * 0.06,
-          y: cropCanvas.height * 0.06,
-          w: cropCanvas.width * 0.88,
-          h: cropCanvas.height * 0.88
-        };
-      }
-      drawCropOverlay();
+      const fit = Math.min((window.innerWidth - 32) / rotCanvas.width, (window.innerHeight - 180) / rotCanvas.height, 1);
+      cropCanvas.width = Math.max(120, Math.round(rotCanvas.width * fit));
+      cropCanvas.height = Math.max(120, Math.round(rotCanvas.height * fit));
+      if (!rect) rect = { x: cropCanvas.width * .06, y: cropCanvas.height * .06, w: cropCanvas.width * .88, h: cropCanvas.height * .88 };
+      paintCrop();
     }
 
-    function drawCropOverlay() {
-      cctx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
-      cctx.filter = docModeCheck.checked ? 'contrast(1.25) brightness(1.04)' : 'none';
-      cctx.drawImage(rotatedCanvas, 0, 0, cropCanvas.width, cropCanvas.height);
+    function paintCrop() {
+      cctx.filter = chkDoc.checked ? 'contrast(1.25) brightness(1.04)' : 'none';
+      cctx.drawImage(rotCanvas, 0, 0, cropCanvas.width, cropCanvas.height);
       cctx.filter = 'none';
-
-      const { x, y, w, h } = cropRect;
-      cctx.fillStyle = 'rgba(0,0,0,0.58)';
+      const { x, y, w, h } = rect;
+      cctx.fillStyle = 'rgba(0,0,0,.55)';
       cctx.fillRect(0, 0, cropCanvas.width, y);
-      cctx.fillRect(0, y + h, cropCanvas.width, cropCanvas.height - (y + h));
+      cctx.fillRect(0, y + h, cropCanvas.width, cropCanvas.height - y - h);
       cctx.fillRect(0, y, x, h);
-      cctx.fillRect(x + w, y, cropCanvas.width - (x + w), h);
-
-      cctx.strokeStyle = '#facc15';
-      cctx.lineWidth = 2.5;
+      cctx.fillRect(x + w, y, cropCanvas.width - x - w, h);
+      cctx.strokeStyle = '#fff';
+      cctx.lineWidth = 2;
       cctx.strokeRect(x, y, w, h);
-
-      // Tirador esquina inferior derecha
-      cctx.fillStyle = '#facc15';
-      cctx.fillRect(x + w - 18, y + h - 18, 18, 18);
+      cctx.fillStyle = '#fff';
+      cctx.fillRect(x + w - 16, y + h - 16, 16, 16);
     }
 
-    function getCanvasPoint(e) {
-      const rect = cropCanvas.getBoundingClientRect();
-      const pt = e.touches ? e.touches[0] : e;
-      return {
-        x: (pt.clientX - rect.left) * (cropCanvas.width / rect.width),
-        y: (pt.clientY - rect.top) * (cropCanvas.height / rect.height)
-      };
+    function pt(e) {
+      const b = cropCanvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - b.left) * (cropCanvas.width / b.width), y: (t.clientY - b.top) * (cropCanvas.height / b.height) };
     }
-
-    function onCropDown(e) {
-      const p = getCanvasPoint(e);
-      const nearCorner =
-        Math.abs(p.x - (cropRect.x + cropRect.w)) < 28 &&
-        Math.abs(p.y - (cropRect.y + cropRect.h)) < 28;
-      dragState = { mode: nearCorner ? 'resize' : 'move', last: p };
+    function down(e) {
+      const p = pt(e);
+      const corner = Math.abs(p.x - (rect.x + rect.w)) < 26 && Math.abs(p.y - (rect.y + rect.h)) < 26;
+      drag = { mode: corner ? 'resize' : 'move', p };
     }
-    function onCropMove(e) {
-      if (!dragState) return;
+    function move(e) {
+      if (!drag) return;
       e.preventDefault();
-      const p = getCanvasPoint(e);
-      const dx = p.x - dragState.last.x;
-      const dy = p.y - dragState.last.y;
-      if (dragState.mode === 'move') {
-        cropRect.x = Math.max(0, Math.min(cropCanvas.width - cropRect.w, cropRect.x + dx));
-        cropRect.y = Math.max(0, Math.min(cropCanvas.height - cropRect.h, cropRect.y + dy));
+      const p = pt(e), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+      if (drag.mode === 'move') {
+        rect.x = Math.max(0, Math.min(cropCanvas.width - rect.w, rect.x + dx));
+        rect.y = Math.max(0, Math.min(cropCanvas.height - rect.h, rect.y + dy));
       } else {
-        cropRect.w = Math.max(60, Math.min(cropCanvas.width - cropRect.x, cropRect.w + dx));
-        cropRect.h = Math.max(60, Math.min(cropCanvas.height - cropRect.y, cropRect.h + dy));
+        rect.w = Math.max(60, Math.min(cropCanvas.width - rect.x, rect.w + dx));
+        rect.h = Math.max(60, Math.min(cropCanvas.height - rect.y, rect.h + dy));
       }
-      dragState.last = p;
-      drawCropOverlay();
+      drag.p = p;
+      paintCrop();
     }
-    function onCropUp() { dragState = null; }
+    cropCanvas.addEventListener('mousedown', down);
+    cropCanvas.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('mousemove', move, { passive: false });
+    window.addEventListener('touchmove', move, { passive: false });
+    window.addEventListener('mouseup', () => drag = null);
+    window.addEventListener('touchend', () => drag = null);
 
-    cropCanvas.addEventListener('mousedown', onCropDown);
-    cropCanvas.addEventListener('touchstart', onCropDown, { passive: true });
-    window.addEventListener('mousemove', onCropMove, { passive: false });
-    window.addEventListener('touchmove', onCropMove, { passive: false });
-    window.addEventListener('mouseup', onCropUp);
-    window.addEventListener('touchend', onCropUp);
-
-    docModeCheck.addEventListener('change', drawCropOverlay);
-    document.getElementById('rotLeftBtn').addEventListener('click', () => { rotation = (rotation + 270) % 360; cropRect = null; buildRotatedAndDraw(); });
-    document.getElementById('rotRightBtn').addEventListener('click', () => { rotation = (rotation + 90) % 360; cropRect = null; buildRotatedAndDraw(); });
-    document.getElementById('resetCropBtn').addEventListener('click', () => { cropRect = null; buildRotatedAndDraw(); });
-    document.getElementById('cancelCropBtn').addEventListener('click', () => cropModal.classList.remove('open'));
-
-    document.getElementById('applyCropBtn').addEventListener('click', () => {
-      const sx = rotatedCanvas.width / cropCanvas.width;
-      const sy = rotatedCanvas.height / cropCanvas.height;
-      const cw = Math.max(1, Math.round(cropRect.w * sx));
-      const ch = Math.max(1, Math.round(cropRect.h * sy));
-      const maxOut = 1400;
-      const outScale = Math.min(1, maxOut / Math.max(cw, ch));
-
+    chkDoc.addEventListener('change', paintCrop);
+    document.getElementById('btnRotL').addEventListener('click', () => { rot = (rot + 270) % 360; rect = null; drawCropBase(); });
+    document.getElementById('btnRotR').addEventListener('click', () => { rot = (rot + 90) % 360; rect = null; drawCropBase(); });
+    document.getElementById('btnResetCrop').addEventListener('click', () => { rect = null; drawCropBase(); });
+    document.getElementById('btnCancelCrop').addEventListener('click', () => cropModal.classList.remove('open'));
+    document.getElementById('btnApplyCrop').addEventListener('click', () => {
+      const sx = rotCanvas.width / cropCanvas.width, sy = rotCanvas.height / cropCanvas.height;
+      const cw = Math.round(rect.w * sx), ch = Math.round(rect.h * sy);
+      const sc = Math.min(1, 1400 / Math.max(cw, ch));
       const out = document.createElement('canvas');
-      out.width = Math.max(1, Math.round(cw * outScale));
-      out.height = Math.max(1, Math.round(ch * outScale));
+      out.width = Math.round(cw * sc); out.height = Math.round(ch * sc);
       const octx = out.getContext('2d');
-      octx.filter = docModeCheck.checked ? 'contrast(1.25) brightness(1.04)' : 'none';
-      octx.drawImage(rotatedCanvas, cropRect.x * sx, cropRect.y * sy, cw, ch, 0, 0, out.width, out.height);
-
-      currentPhotoDataUrl = out.toDataURL('image/jpeg', 0.82);
-      document.getElementById('previewImg').src = currentPhotoDataUrl;
+      octx.filter = chkDoc.checked ? 'contrast(1.25) brightness(1.04)' : 'none';
+      octx.drawImage(rotCanvas, rect.x * sx, rect.y * sy, cw, ch, 0, 0, out.width, out.height);
+      currentPhoto = out.toDataURL('image/jpeg', 0.82);
+      document.getElementById('previewImg').src = currentPhoto;
       document.getElementById('previewBox').style.display = 'block';
       cropModal.classList.remove('open');
     });
 
-    // Guardar albarán
-    document.getElementById('albaranForm').addEventListener('submit', (e) => {
+    // Guardar albarán (local + Supabase si hay sesión)
+    document.getElementById('formAlbaran').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
       const entry = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        id,
         proveedor: document.getElementById('proveedor').value.trim(),
         fecha: document.getElementById('fecha').value,
         categoria: document.getElementById('categoria').value,
         numAlbaran: document.getElementById('numAlbaran').value.trim(),
         appcc: document.getElementById('appcc').value,
-        foto: currentPhotoDataUrl,
-        createdAt: Date.now()
+        foto: currentPhoto,
+        fotoPath: ''
       };
-      items.unshift(entry);
-      saveItems();
-      currentPhotoDataUrl = '';
-      photoInput.value = '';
+
+      if (sb && user) {
+        setMsg('formMsg', 'Subiendo a Supabase...');
+        if (currentPhoto) {
+          const blob = await (await fetch(currentPhoto)).blob();
+          const path = `${user.id}/${id}.jpg`;
+          const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (up.error) return setMsg('formMsg', `Error subiendo foto: ${up.error.message}`);
+          entry.fotoPath = path;
+        }
+        const ins = await sb.from('albaranes').insert({
+          id: entry.id,
+          user_id: user.id,
+          proveedor: entry.proveedor,
+          fecha: entry.fecha,
+          categoria: entry.categoria,
+          num_albaran: entry.numAlbaran,
+          appcc: entry.appcc,
+          foto_path: entry.fotoPath
+        });
+        if (ins.error) return setMsg('formMsg', `Error guardando registro: ${ins.error.message}`);
+        await syncFromCloud();
+        setMsg('formMsg', 'Guardado en Supabase.');
+      } else {
+        items.unshift(entry);
+        saveLocal();
+        renderAll();
+        setMsg('formMsg', 'Guardado en local (sin sesión de Supabase).');
+      }
+
+      currentPhoto = '';
+      fileInput.value = '';
       document.getElementById('previewBox').style.display = 'none';
       document.getElementById('numAlbaran').value = '';
-      renderAll();
     });
 
-    // Filtros
-    ['searchInput', 'filterCat', 'sortOrder'].forEach(id => {
+    // Filtros y exportaciones
+    ['qSearch', 'qCat', 'qOrder'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderList);
       document.getElementById(id).addEventListener('change', renderList);
     });
-
-    // Visor
-    document.getElementById('closeViewBtn').addEventListener('click', () => {
-      document.getElementById('viewModal').classList.remove('open');
+    document.getElementById('btnCloseView').addEventListener('click', () => document.getElementById('viewModal').classList.remove('open'));
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      const rows = [['Fecha','Proveedor','Categoria','NumAlbaran','APPCC'], ...items.map(i => [i.fecha, i.proveedor, i.categoria, i.numAlbaran, i.appcc])];
+      const csv = rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(';')).join('\n');
+      downloadFile(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }), 'sanidaddoc.csv');
+    });
+    document.getElementById('btnJson').addEventListener('click', () => {
+      downloadFile(new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }), 'sanidaddoc_backup.json');
     });
 
-    // Inspector export / print
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const headers = ['Fecha', 'Proveedor', 'Categoria', 'NumAlbaran', 'APPCC'];
-      const rows = items.map(i => [i.fecha, i.proveedor, i.categoria, i.numAlbaran, i.appcc]);
-      const csv = [headers, ...rows]
-        .map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
-        .join('\n');
-      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    function downloadFile(blob, name) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `sanidaddoc_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = name;
       a.click();
-    });
-    document.getElementById('printBtn').addEventListener('click', () => window.print());
-
-    // Ajustes nube
-    const cfgSaved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-    ['fbApiKey', 'fbProjectId', 'fbAppId', 'fbBucket'].forEach(id => {
-      const key = id.replace('fb', '').toLowerCase();
-      if (cfgSaved[key]) document.getElementById(id).value = cfgSaved[key];
-    });
-    updateCloudBadge(cfgSaved);
-
-    document.getElementById('saveCloudCfgBtn').addEventListener('click', () => {
-      const cfg = {
-        apikey: document.getElementById('fbApiKey').value.trim(),
-        projectid: document.getElementById('fbProjectId').value.trim(),
-        appid: document.getElementById('fbAppId').value.trim(),
-        bucket: document.getElementById('fbBucket').value.trim()
-      };
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
-      updateCloudBadge(cfg);
-      alert('Ajustes guardados. Para sincronizar en tiempo real entre dispositivos, añade el SDK de Firebase y tus reglas privadas.');
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `sanidaddoc_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    });
-
-    function updateCloudBadge(cfg) {
-      const badge = document.getElementById('cloudStatus');
-      badge.textContent = (cfg && cfg.projectid) ? `Nube: ${cfg.projectid}` : 'Modo local';
     }
 
-    function loadItems() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
+    function loadLocal() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; }
     }
-    function saveItems() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
-      catch { alert('Memoria del navegador llena: haz una copia JSON y borra fotos antiguas.'); }
+    function saveLocal() {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(items)); } catch {}
     }
+    function setMsg(id, txt) { document.getElementById(id).textContent = txt; }
 
-    function renderDatalist() {
-      const unique = [...new Set(items.map(i => i.proveedor).filter(Boolean))];
-      document.getElementById('proveedoresList').innerHTML =
-        unique.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+    function renderAll() {
+      const provs = [...new Set(items.map(i => i.proveedor).filter(Boolean))];
+      document.getElementById('provList').innerHTML = provs.map(p => `<option value="${esc(p)}"></option>`).join('');
+      renderList();
+      renderInspector();
     }
 
     function renderList() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const cat = document.getElementById('filterCat').value;
-      const order = document.getElementById('sortOrder').value;
-
-      const filtered = items
+      const q = document.getElementById('qSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('qCat').value;
+      const ord = document.getElementById('qOrder').value;
+      const list = items
         .filter(i => (!cat || i.categoria === cat))
         .filter(i => !q || `${i.proveedor} ${i.categoria} ${i.numAlbaran} ${i.fecha}`.toLowerCase().includes(q))
-        .sort((a, b) => order === 'asc' ? a.fecha.localeCompare(b.fecha) : b.fecha.localeCompare(a.fecha));
+        .sort((a, b) => ord === 'asc' ? a.fecha.localeCompare(b.fecha) : b.fecha.localeCompare(a.fecha));
 
-      const container = document.getElementById('listaAlbaranes');
-      if (!filtered.length) {
-        container.innerHTML = '<p class="meta">No hay albaranes que coincidan con el filtro.</p>';
-        return;
-      }
+      const box = document.getElementById('listBox');
+      if (!list.length) return (box.innerHTML = '<p class="meta">Sin albaranes para mostrar.</p>');
 
-      container.innerHTML = filtered.map(i => `
-        <div class="list-item">
-          ${i.foto
-            ? `<img class="thumb" src="${i.foto}" data-view="${i.id}" alt="Miniatura" />`
-            : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#475569">Sin foto</div>`}
+      box.innerHTML = list.map(i => `
+        <div class="item">
+          ${i.foto ? `<img class="thumb" src="${i.foto}" data-view="${i.id}" alt="Foto" />` : `<div class="thumb"></div>`}
           <div>
-            <strong>${escapeHtml(i.proveedor)}</strong> · <span class="meta">${escapeHtml(i.fecha)}</span>
-            <div class="meta">${escapeHtml(i.categoria)}${i.numAlbaran ? ' · Ref: ' + escapeHtml(i.numAlbaran) : ''}</div>
-            <div class="meta">${escapeHtml(i.appcc)}</div>
+            <strong>${esc(i.proveedor)}</strong> · <span class="meta">${esc(i.fecha)}</span>
+            <div class="meta">${esc(i.categoria)}${i.numAlbaran ? ' · ' + esc(i.numAlbaran) : ''} · ${esc(i.appcc)}</div>
           </div>
-          <div class="actions-col">
-            ${i.foto ? `<button type="button" class="btn-soft" data-view="${i.id}">Ver</button>` : ''}
+          <div class="item-actions">
+            ${i.foto ? `<button type="button" data-view="${i.id}">Ver</button>` : ''}
             <button type="button" class="btn-danger" data-del="${i.id}">Borrar</button>
           </div>
         </div>
       `).join('');
 
-      container.querySelectorAll('[data-view]').forEach(el => {
-        el.addEventListener('click', () => {
-          const found = items.find(x => x.id === el.dataset.view);
-          if (!found || !found.foto) return;
-          document.getElementById('viewTitle').textContent = `${found.proveedor} (${found.fecha})`;
-          document.getElementById('viewImg').src = found.foto;
-          document.getElementById('viewModal').classList.add('open');
-        });
-      });
+      box.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => {
+        const it = items.find(x => x.id === el.dataset.view);
+        if (!it?.foto) return;
+        document.getElementById('viewTitle').textContent = `${it.proveedor} (${it.fecha})`;
+        document.getElementById('viewImg').src = it.foto;
+        document.getElementById('viewModal').classList.add('open');
+      }));
 
-      container.querySelectorAll('[data-del]').forEach(el => {
-        el.addEventListener('click', () => {
-          if (!confirm('¿Eliminar este albarán?')) return;
+      box.querySelectorAll('[data-del]').forEach(el => el.addEventListener('click', async () => {
+        if (!confirm('¿Borrar este albarán?')) return;
+        const it = items.find(x => x.id === el.dataset.del);
+        if (sb && user && it) {
+          if (it.fotoPath) await sb.storage.from(BUCKET).remove([it.fotoPath]);
+          await sb.from('albaranes').delete().eq('id', it.id).eq('user_id', user.id);
+          await syncFromCloud();
+        } else {
           items = items.filter(x => x.id !== el.dataset.del);
-          saveItems();
+          saveLocal();
           renderAll();
-        });
-      });
+        }
+      }));
     }
 
     function renderInspector() {
-      const tbody = document.getElementById('inspectorBody');
-      tbody.innerHTML = items.map(i => `
+      document.getElementById('inspectorRows').innerHTML = items.map(i => `
         <tr>
-          <td>${escapeHtml(i.fecha)}</td>
-          <td>${escapeHtml(i.proveedor)}</td>
-          <td>${escapeHtml(i.categoria)}</td>
-          <td>${escapeHtml(i.numAlbaran || '-')}</td>
-          <td>${escapeHtml(i.appcc)}</td>
+          <td>${esc(i.fecha)}</td>
+          <td>${esc(i.proveedor)}</td>
+          <td>${esc(i.categoria)}</td>
+          <td>${esc(i.numAlbaran || '-')}</td>
+          <td>${esc(i.appcc)}</td>
         </tr>
       `).join('');
     }
 
-    function renderAll() {
-      renderDatalist();
-      renderList();
-      renderInspector();
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     renderAll();
